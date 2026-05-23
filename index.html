@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Airport Vocabulary Quest</title>
+  <style>
+    :root {
+      --ink: #18212f;
+      --muted: #647084;
+      --paper: #fffdf7;
+      --line: #d9dee8;
+      --sky: #b9e4ff;
+      --navy: #22324f;
+      --green: #247a55;
+      --red: #b93f43;
+      --amber: #b46a16;
+      --blue: #2867a9;
+      --tile: #ffffff;
+      --shadow: 0 14px 34px rgba(24, 33, 47, .14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Segoe UI", "Noto Sans TC", system-ui, sans-serif;
+      background:
+        linear-gradient(180deg, #d9f1ff 0 220px, #f7f2e8 220px 100%);
+    }
+
+    button {
+      font: inherit;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+    }
+
+    header {
+      position: relative;
+      overflow: hidden;
+      min-height: 210px;
+      padding: 28px clamp(16px, 4vw, 48px) 18px;
+      color: white;
+      background: linear-gradient(135deg, #1c4f82, #28858f 55%, #efb64f);
+    }
+
+    .skyline {
+      position: absolute;
+      inset: auto 0 0;
+      height: 96px;
+      opacity: .92;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 1160px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 5vw, 4.8rem);
+      line-height: .98;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 660px;
+      margin: 0;
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      line-height: 1.6;
+    }
+
+    .scoreboard {
+      min-width: 250px;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,.45);
+      border-radius: 8px;
+      background: rgba(14, 35, 56, .28);
+      backdrop-filter: blur(8px);
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 5px 0;
+      font-weight: 700;
+    }
+
+    .controls {
+      max-width: 1160px;
+      width: calc(100% - 32px);
+      margin: -18px auto 0;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .scene-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1 1 420px;
+    }
+
+    .tab-btn, .tool-btn {
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 8px;
+      color: var(--ink);
+      background: #edf3f7;
+      font-weight: 800;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: white;
+      background: var(--navy);
+    }
+
+    .tool-btn {
+      background: #ffe6ad;
+    }
+
+    main {
+      width: min(1160px, calc(100% - 32px));
+      margin: 18px auto 24px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .mission {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(290px, .9fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .airport-scene {
+      position: relative;
+      overflow: hidden;
+      min-height: 390px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fdfcf7;
+      box-shadow: var(--shadow);
+    }
+
+    .scene-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .scene-copy {
+      position: relative;
+      z-index: 1;
+      padding: 18px;
+      max-width: 520px;
+    }
+
+    .scene-copy h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 3vw, 2.2rem);
+      letter-spacing: 0;
+    }
+
+    .scene-copy p {
+      margin: 0;
+      color: #344156;
+      line-height: 1.6;
+      font-weight: 650;
+    }
+
+    .drop-area {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .drop-slot {
+      min-height: 70px;
+      padding: 8px;
+      border: 2px dashed #8a98ab;
+      border-radius: 8px;
+      background: rgba(255,255,255,.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 850;
+      color: #4c596d;
+      transition: .16s ease;
+    }
+
+    .drop-slot.over {
+      border-color: var(--blue);
+      background: #e6f4ff;
+      transform: translateY(-2px);
+    }
+
+    .drop-slot.correct {
+      border-color: var(--green);
+      background: #e6f8ef;
+      color: var(--green);
+    }
+
+    .drop-slot.wrong {
+      border-color: var(--red);
+      background: #fff0f0;
+      color: var(--red);
+    }
+
+    .word-bank {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+      min-height: 390px;
+    }
+
+    .bank-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .bank-head h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .hint {
+      min-height: 24px;
+      color: var(--amber);
+      font-weight: 800;
+    }
+
+    .words {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+      gap: 10px;
+    }
+
+    .word {
+      min-height: 58px;
+      padding: 8px;
+      border: 1px solid #cad3df;
+      border-radius: 8px;
+      background: var(--tile);
+      box-shadow: 0 6px 14px rgba(24, 33, 47, .08);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--navy);
+      font-weight: 900;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .word small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .word.dragging {
+      opacity: .45;
+    }
+
+    .word.selected {
+      outline: 3px solid #f0b84e;
+      outline-offset: 2px;
+    }
+
+    .word.used {
+      visibility: hidden;
+    }
+
+    .feedback {
+      min-height: 52px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #edf3f7;
+      color: #314158;
+      font-weight: 750;
+      line-height: 1.45;
+    }
+
+    .passport {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .stamp {
+      min-height: 76px;
+      border: 2px solid #cdd5df;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: #fff;
+      color: #7b8798;
+      font-weight: 900;
+    }
+
+    .stamp.done {
+      border-color: var(--green);
+      color: var(--green);
+      background: #effbf4;
+    }
+
+    .dialog {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .dialog h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .sentence {
+      margin: 0;
+      padding: 10px 12px;
+      border-left: 5px solid var(--blue);
+      background: #eef6ff;
+      line-height: 1.6;
+      font-weight: 700;
+    }
+
+    footer {
+      padding: 14px 16px 22px;
+      color: var(--muted);
+      text-align: center;
+      font-size: .92rem;
+    }
+
+    @media (max-width: 860px) {
+      .hero-content, .mission {
+        grid-template-columns: 1fr;
+      }
+
+      .scoreboard {
+        min-width: 0;
+      }
+
+      .airport-scene {
+        min-height: 470px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .controls {
+        width: calc(100% - 20px);
+        margin-top: -10px;
+      }
+
+      main {
+        width: calc(100% - 20px);
+      }
+
+      .tab-btn, .tool-btn {
+        flex: 1 1 130px;
+        padding: 0 10px;
+      }
+
+      .drop-area, .words, .passport {
+        grid-template-columns: 1fr;
+      }
+
+      .airport-scene {
+        min-height: 560px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <svg class="skyline" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="rgba(255,255,255,.26)" d="M0 112h1200v48H0z"/>
+        <path fill="rgba(17,38,61,.38)" d="M0 104h92V72h70v32h130V58h84v46h138V82h76v22h110V48h94v56h86V76h66v28h254v56H0z"/>
+        <path fill="rgba(255,255,255,.82)" d="M840 58l218-36 24 15-162 54 128 42-24 16-184-45-118 37-26-17 96-50-112-29 24-14z"/>
+      </svg>
+      <div class="hero-content">
+        <section>
+          <h1>Airport Vocabulary Quest</h1>
+          <p class="subtitle">拖拉英文單字到正確的機場場景，完成報到、安檢、登機與領行李任務。</p>
+        </section>
+        <aside class="scoreboard" aria-live="polite">
+          <div class="score-row"><span>分數</span><span id="score">0</span></div>
+          <div class="score-row"><span>完成</span><span><span id="doneCount">0</span>/16</span></div>
+          <div class="score-row"><span>連續答對</span><span id="streak">0</span></div>
+        </aside>
+      </div>
+    </header>
+
+    <nav class="controls" aria-label="場景選擇">
+      <div class="scene-tabs" id="tabs"></div>
+      <button class="tool-btn" id="hintBtn" type="button">提示</button>
+      <button class="tool-btn" id="resetBtn" type="button">重玩</button>
+    </nav>
+
+    <main>
+      <section class="mission">
+        <div class="airport-scene" id="scene">
+          <svg class="scene-art" id="sceneArt" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+          <div class="scene-copy">
+            <h2 id="sceneTitle"></h2>
+            <p id="sceneGoal"></p>
+          </div>
+          <div class="drop-area" id="dropArea"></div>
+        </div>
+
+        <aside class="word-bank">
+          <div class="bank-head">
+            <div>
+              <h2>單字行李箱</h2>
+              <div class="hint" id="hintText"></div>
+            </div>
+          </div>
+          <div class="words" id="wordBank" aria-label="可拖拉單字"></div>
+          <div class="feedback" id="feedback">選一個場景，開始把單字拖到正確位置。</div>
+        </aside>
+      </section>
+
+      <section class="passport" id="passport" aria-label="任務進度"></section>
+
+      <section class="dialog">
+        <h2>旅行句型</h2>
+        <p class="sentence" id="sentence"></p>
+      </section>
+    </main>
+
+    <footer>適合英語單字暖身、分組競賽或出國情境課前活動。</footer>
+  </div>
+
+  <script>
+    const scenes = [
+      {
+        id: "checkin",
+        label: "報到櫃台",
+        title: "Check-in Counter",
+        goal: "旅客準備辦理登機、托運行李，並領取登機證。",
+        sentence: "May I see your passport and ticket, please?",
+        hint: "報到時會用到證件、票與托運行李。",
+        colors: ["#e9f6ff", "#7db9df", "#f6c65b"],
+        words: [
+          ["passport", "護照"],
+          ["ticket", "機票"],
+          ["boarding pass", "登機證"],
+          ["check in", "辦理報到"]
+        ]
+      },
+      {
+        id: "security",
+        label: "安檢區",
+        title: "Security Check",
+        goal: "旅客通過安檢門，把隨身物品放進托盤。",
+        sentence: "Please put your laptop and liquids in the tray.",
+        hint: "安檢區常看到托盤、液體、筆電與金屬探測門。",
+        colors: ["#f4f1ea", "#8fa5b8", "#6b7c93"],
+        words: [
+          ["security", "安檢"],
+          ["tray", "托盤"],
+          ["liquids", "液體"],
+          ["laptop", "筆電"]
+        ]
+      },
+      {
+        id: "gate",
+        label: "登機門",
+        title: "Boarding Gate",
+        goal: "確認航班資訊，聽廣播，準備排隊登機。",
+        sentence: "Flight 218 is now boarding at Gate B12.",
+        hint: "登機前要注意登機門、航班、座位與廣播。",
+        colors: ["#eaf7ee", "#67a36f", "#2d5477"],
+        words: [
+          ["gate", "登機門"],
+          ["flight", "航班"],
+          ["seat", "座位"],
+          ["boarding", "登機中"]
+        ]
+      },
+      {
+        id: "baggage",
+        label: "領行李",
+        title: "Baggage Claim",
+        goal: "抵達後到行李轉盤領回托運行李。",
+        sentence: "Where is the baggage claim for this flight?",
+        hint: "抵達後會找行李轉盤、行李推車與海關。",
+        colors: ["#fff3dc", "#b68755", "#43566f"],
+        words: [
+          ["baggage claim", "行李提領處"],
+          ["carousel", "行李轉盤"],
+          ["suitcase", "行李箱"],
+          ["customs", "海關"]
+        ]
+      }
+    ];
+
+    const state = {
+      sceneIndex: 0,
+      score: 0,
+      streak: 0,
+      completed: new Set(),
+      selectedWord: null,
+      placed: new Map()
+    };
+
+    const tabs = document.querySelector("#tabs");
+    const sceneTitle = document.querySelector("#sceneTitle");
+    const sceneGoal = document.querySelector("#sceneGoal");
+    const sceneArt = document.querySelector("#sceneArt");
+    const dropArea = document.querySelector("#dropArea");
+    const wordBank = document.querySelector("#wordBank");
+    const feedback = document.querySelector("#feedback");
+    const sentence = document.querySelector("#sentence");
+    const hintText = document.querySelector("#hintText");
+    const score = document.querySelector("#score");
+    const doneCount = document.querySelector("#doneCount");
+    const streak = document.querySelector("#streak");
+    const passport = document.querySelector("#passport");
+
+    function keyFor(sceneId, word) {
+      return `${sceneId}:${word}`;
+    }
+
+    function currentScene() {
+      return scenes[state.sceneIndex];
+    }
+
+    function sceneSvg(scene) {
+      const [bg, main, accent] = scene.colors;
+      const people = `
+        <circle cx="610" cy="242" r="19" fill="#26364f"/>
+        <path d="M594 270h34l20 112h-74z" fill="#315c88"/>
+        <circle cx="674" cy="260" r="16" fill="#26364f"/>
+        <path d="M658 286h32l17 94h-66z" fill="#d86d48"/>
+      `;
+      if (scene.id === "checkin") {
+        return `
+          <rect width="800" height="460" fill="${bg}"/>
+          <rect y="294" width="800" height="166" fill="#e3d6bd"/>
+          <rect x="68" y="176" width="458" height="118" rx="8" fill="${main}"/>
+          <rect x="88" y="196" width="170" height="50" rx="6" fill="#ffffff"/>
+          <rect x="286" y="196" width="210" height="50" rx="6" fill="#ffffff"/>
+          <rect x="108" y="106" width="120" height="48" rx="5" fill="${accent}"/>
+          <text x="168" y="137" text-anchor="middle" font-size="24" font-family="Segoe UI" font-weight="800" fill="#1d2a3d">CHECK-IN</text>
+          <rect x="548" y="318" width="76" height="64" rx="7" fill="#8f5439"/>
+          <circle cx="566" cy="388" r="8" fill="#24344a"/><circle cx="608" cy="388" r="8" fill="#24344a"/>
+          ${people}
+        `;
+      }
+      if (scene.id === "security") {
+        return `
+          <rect width="800" height="460" fill="${bg}"/>
+          <rect y="306" width="800" height="154" fill="#ded8ca"/>
+          <rect x="82" y="162" width="210" height="145" rx="8" fill="${main}"/>
+          <rect x="112" y="192" width="150" height="84" rx="6" fill="#fdfdf8"/>
+          <rect x="366" y="112" width="130" height="220" rx="14" fill="none" stroke="${accent}" stroke-width="20"/>
+          <rect x="318" y="298" width="248" height="30" rx="7" fill="#6f8192"/>
+          <rect x="332" y="252" width="92" height="36" rx="5" fill="#3b4e66"/>
+          <rect x="438" y="252" width="88" height="36" rx="5" fill="#c9d2dc"/>
+          ${people}
+        `;
+      }
+      if (scene.id === "gate") {
+        return `
+          <rect width="800" height="460" fill="${bg}"/>
+          <rect y="302" width="800" height="158" fill="#d8e2d1"/>
+          <rect x="70" y="102" width="330" height="118" rx="8" fill="${main}"/>
+          <text x="235" y="150" text-anchor="middle" font-size="28" font-family="Segoe UI" font-weight="900" fill="#fff">GATE B12</text>
+          <text x="235" y="188" text-anchor="middle" font-size="22" font-family="Segoe UI" font-weight="800" fill="#fff">BOARDING</text>
+          <rect x="478" y="92" width="170" height="238" rx="12" fill="${accent}"/>
+          <rect x="504" y="122" width="118" height="86" rx="6" fill="#b9e4ff"/>
+          <path d="M516 192l88-52 14 12-72 67z" fill="#fff"/>
+          <rect x="96" y="312" width="270" height="36" rx="18" fill="#49617c"/>
+          ${people}
+        `;
+      }
+      return `
+        <rect width="800" height="460" fill="${bg}"/>
+        <rect y="306" width="800" height="154" fill="#ead7bd"/>
+        <ellipse cx="384" cy="294" rx="250" ry="66" fill="${main}"/>
+        <ellipse cx="384" cy="282" rx="205" ry="42" fill="#f7ead6"/>
+        <rect x="250" y="238" width="110" height="74" rx="8" fill="#335170"/>
+        <rect x="390" y="232" width="98" height="84" rx="8" fill="#9d4f4f"/>
+        <circle cx="274" cy="320" r="8" fill="#1e2c40"/><circle cx="334" cy="320" r="8" fill="#1e2c40"/>
+        <circle cx="412" cy="324" r="8" fill="#1e2c40"/><circle cx="468" cy="324" r="8" fill="#1e2c40"/>
+        <rect x="92" y="94" width="246" height="76" rx="8" fill="${accent}"/>
+        <text x="215" y="141" text-anchor="middle" font-size="26" font-family="Segoe UI" font-weight="900" fill="#fff">BAGGAGE</text>
+        ${people}
+      `;
+    }
+
+    function renderTabs() {
+      tabs.innerHTML = "";
+      scenes.forEach((scene, index) => {
+        const button = document.createElement("button");
+        button.className = "tab-btn";
+        button.type = "button";
+        button.textContent = scene.label;
+        button.setAttribute("aria-selected", String(index === state.sceneIndex));
+        button.addEventListener("click", () => {
+          state.sceneIndex = index;
+          state.selectedWord = null;
+          hintText.textContent = "";
+          feedback.textContent = `現在任務：${scene.label}`;
+          render();
+        });
+        tabs.appendChild(button);
+      });
+    }
+
+    function renderScene() {
+      const scene = currentScene();
+      sceneTitle.textContent = scene.title;
+      sceneGoal.textContent = scene.goal;
+      sentence.textContent = scene.sentence;
+      sceneArt.innerHTML = sceneSvg(scene);
+      dropArea.innerHTML = "";
+      scene.words.forEach(([word, zh]) => {
+        const slot = document.createElement("div");
+        const key = keyFor(scene.id, word);
+        slot.className = "drop-slot";
+        slot.dataset.word = word;
+        slot.textContent = state.placed.has(key) ? `${word}｜${zh}` : zh;
+        if (state.placed.has(key)) slot.classList.add("correct");
+        slot.addEventListener("dragover", event => {
+          event.preventDefault();
+          slot.classList.add("over");
+        });
+        slot.addEventListener("dragleave", () => slot.classList.remove("over"));
+        slot.addEventListener("drop", event => {
+          event.preventDefault();
+          slot.classList.remove("over");
+          handleGuess(event.dataTransfer.getData("text/plain"), word, slot);
+        });
+        slot.addEventListener("click", () => {
+          if (state.selectedWord) handleGuess(state.selectedWord, word, slot);
+        });
+        dropArea.appendChild(slot);
+      });
+    }
+
+    function renderWords() {
+      const scene = currentScene();
+      wordBank.innerHTML = "";
+      scene.words
+        .map(([word, zh]) => ({ word, zh, sort: Math.random() }))
+        .sort((a, b) => a.sort - b.sort)
+        .forEach(({ word, zh }) => {
+          const tile = document.createElement("div");
+          const key = keyFor(scene.id, word);
+          tile.className = "word";
+          if (state.selectedWord === word) tile.classList.add("selected");
+          if (state.placed.has(key)) tile.classList.add("used");
+          tile.draggable = !state.placed.has(key);
+          tile.dataset.word = word;
+          tile.innerHTML = `${word}<small>${zh}</small>`;
+          tile.addEventListener("dragstart", event => {
+            event.dataTransfer.setData("text/plain", word);
+            tile.classList.add("dragging");
+          });
+          tile.addEventListener("dragend", () => tile.classList.remove("dragging"));
+          tile.addEventListener("click", () => {
+            if (state.placed.has(key)) return;
+            state.selectedWord = state.selectedWord === word ? null : word;
+            renderWords();
+          });
+          wordBank.appendChild(tile);
+        });
+    }
+
+    function renderPassport() {
+      passport.innerHTML = "";
+      scenes.forEach(scene => {
+        const done = scene.words.every(([word]) => state.placed.has(keyFor(scene.id, word)));
+        const stamp = document.createElement("div");
+        stamp.className = `stamp${done ? " done" : ""}`;
+        stamp.textContent = done ? `${scene.label} 完成` : scene.label;
+        passport.appendChild(stamp);
+      });
+    }
+
+    function updateScore() {
+      score.textContent = state.score;
+      doneCount.textContent = state.completed.size;
+      streak.textContent = state.streak;
+    }
+
+    function handleGuess(guess, answer, slot) {
+      if (!guess) return;
+      const scene = currentScene();
+      const key = keyFor(scene.id, answer);
+      if (state.placed.has(key)) return;
+
+      if (guess === answer) {
+        state.placed.set(key, true);
+        state.completed.add(key);
+        state.streak += 1;
+        state.score += 10 + Math.min(state.streak * 2, 10);
+        state.selectedWord = null;
+        feedback.textContent = `答對了！${answer} 放在「${slot.textContent}」這個位置。`;
+      } else {
+        state.streak = 0;
+        state.score = Math.max(0, state.score - 3);
+        slot.classList.add("wrong");
+        feedback.textContent = `再想一下：${guess} 不是這個位置。`;
+        window.setTimeout(() => slot.classList.remove("wrong"), 500);
+      }
+      render();
+      if (state.completed.size === 16) {
+        feedback.textContent = "任務完成！你已經通過機場英語單字挑戰。";
+      }
+    }
+
+    function render() {
+      renderTabs();
+      renderScene();
+      renderWords();
+      renderPassport();
+      updateScore();
+    }
+
+    document.querySelector("#hintBtn").addEventListener("click", () => {
+      hintText.textContent = currentScene().hint;
+    });
+
+    document.querySelector("#resetBtn").addEventListener("click", () => {
+      state.score = 0;
+      state.streak = 0;
+      state.completed.clear();
+      state.placed.clear();
+      state.selectedWord = null;
+      hintText.textContent = "";
+      feedback.textContent = "已重置，重新出發。";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
